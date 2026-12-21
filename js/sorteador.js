@@ -3,9 +3,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const botao = document.getElementById('botaoSortear');
     const saida = document.getElementById('areaResultado');
-    const inputDoce = document.getElementById('doce');
-    const inputSalgado = document.getElementById('salgado');
-    const participantes = document.getElementById('participantes');
+    const inputParticipantes = document.getElementById('participantes');
+    const inputNomes = document.getElementById('textoEntrada');
+    const inputDoces = document.getElementById('doces');
+    const inputSalgados = document.getElementById('salgados');
 
     function shuffle(array) {
         let currentIndex = array.length, randomIndex;
@@ -21,27 +22,47 @@ document.addEventListener('DOMContentLoaded', () => {
         return array;
     }
 
+    function lerQuantidade(input) {
+        return input.value === '' ? null : parseInt(input.value, 10);
+    }
+
     botao.addEventListener('click', () => {
-        areaResultado.textContent = '';
+        const nomes = inputNomes.value
+            .split(/[,\n]/)
+            .map(nome => nome.trim())
+            .filter(nome => nome !== '');
 
-        const doce = parseInt(inputDoce.value, 10);
-        const salgado = parseInt(inputSalgado.value, 10);
-        const totalPratos = doce + salgado;
+        const qtdParticipantes = lerQuantidade(inputParticipantes);
+        const qtdDoces = lerQuantidade(inputDoces) ?? 0;
+        const qtdSalgados = lerQuantidade(inputSalgados) ?? 0;
 
-        const pratos = [];
-        for (let i = 0; i < qtdeDoces; i++) {
-            pratos.push('Doce');
+        if (nomes.length === 0) {
+            saida.textContent = 'Digite o nome dos participantes.';
+            return;
         }
-        for (let i = 0; i < qtdeSalgados; i++) {
-            pratos.push('Salgado');
+        if (qtdDoces < 0 || qtdSalgados < 0) {
+            saida.textContent = 'As quantidades de pratos não podem ser negativas.';
+            return;
         }
+
+        if (qtdParticipantes !== null && qtdParticipantes !== nomes.length) {
+            saida.textContent = `A quantidade de participantes (${qtdParticipantes}) não bate com os ${nomes.length} nomes digitados.`;
+            return;
+        }
+
+        if (qtdDoces + qtdSalgados !== nomes.length) {
+            saida.textContent = `O total de pratos (${qtdDoces + qtdSalgados}) precisa ser igual ao número de participantes (${nomes.length}).`;
+            return;
+        }
+
+        const pratos = [
+            ...Array(qtdDoces).fill('Doce'),
+            ...Array(qtdSalgados).fill('Salgado')
+        ];
 
         shuffle(pratos);
-
-        const resultadosFinais = [];
-
-        areaResultado.textContent = resultadosFinais.join('\n');
-
+        saida.textContent = nomes
+            .map((nome, i) => `${nome}: ${pratos[i]}`)
+            .join('\n');
     });
-
 });
